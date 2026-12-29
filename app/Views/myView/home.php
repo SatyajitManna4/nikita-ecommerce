@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyShop - Home</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f3f6;
+            color: #212121;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #2874f0;
+            color: #ffffff;
+            padding: 14px 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-right a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .nav-right a:hover {
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            background-color: #ffffff;
+            color: #2874f0 !important;
+            padding: 7px 20px;
+            border-radius: 3px;
+        }
+
+        .btn-login:hover {
+            background-color: #f0f5ff;
+            text-decoration: none !important;
+        }
+
+        .btn-logout {
+            background-color: #dc3545;
+            padding: 7px 14px;
+            border-radius: 3px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 20px;
+        }
+
+        .alert-success {
+            background-color: #e6ffed;
+            border: 1px solid #99e6b3;
+            color: #1a7f37;
+            padding: 10px 15px;
+            margin-bottom: 18px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            margin-bottom: 12px;
+            background-color: #fafafa;
+            border-radius: 4px;
+        }
+
+        .card h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+            color: #212121;
+        }
+
+        .desc {
+            font-size: 13px;
+            color: #666666;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .price {
+            font-size: 19px;
+            margin-bottom: 6px;
+            color: #212121;
+        }
+
+        .stock {
+            font-size: 12px;
+            color: #1a7f37;
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .out-stock {
+            font-size: 12px;
+            color: #cc0000;
+            font-weight: bold;
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .btn-cart {
+            width: 100%;
+            background-color: #ff9f00;
+            color: #ffffff;
+            border: none;
+            padding: 11px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-cart:hover {
+            background-color: #e68f00;
+        }
+
+        .btn-cart:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 12px 15px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <a href="<?= base_url('/') ?>" class="brand">MyShop</a>
+
+    <div class="nav-right">
+        <a href="<?= base_url('cart') ?>">Cart (<?= esc($cartCount ?? 0) ?>)</a>
+
+        <?php if (session()->get('isLoggedIn')): ?>
+            <span>Hi, <?= esc(session()->get('username')) ?></span>
+            <a href="<?= base_url('logout') ?>" class="btn-logout">Logout</a>
+        <?php else: ?>
+            <a href="<?= base_url('login') ?>" class="btn-login">Login</a>
+        <?php endif; ?>
+    </div>
+</div>
+
+<div class="container">
+    <?php if (session()->getFlashdata('success')): ?>
+        <div class="alert-success"><?= esc(session()->getFlashdata('success')) ?></div>
+    <?php endif; ?>
+
+    <?php if (session()->getFlashdata('error')): ?>
+    <div style="background:#ffe6e6; color:#cc0000; padding:10px; margin-bottom:15px; text-align:center;">
+        <?= esc(session()->getFlashdata('error')) ?>
+    </div>
+<?php endif; ?>
+
+
+    <?php if (!empty($products)): ?>
+        <div class="grid">
+            <?php foreach ($products as $product): ?>
+                <div class="card">
+                    <div>
+                        <?php if (!empty($product['image'])): ?>
+                            <img src="<?= base_url('Images/' . esc($product['image'])) ?>" alt="<?= esc($product['product_name']) ?>">
+                        <?php endif; ?>
+
+                        <h3><?= esc($product['product_name']) ?></h3>
+                        <p class="desc"><?= esc($product['description'] ?? '') ?></p>
+                    </div>
+
+                    <div>
+                        <p class="price"><strong>₹<?= number_format($product['price'], 2) ?></strong></p>
+
+                        <?php if (($product['stock_quantity'] ?? 0) > 0): ?>
+                            <span class="stock">In Stock (<?= esc($product['stock_quantity']) ?> left)</span>
+                            <form action="<?= base_url('cart/add') ?>" method="POST">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="product_id" value="<?= esc($product['product_id']) ?>">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn-cart">ADD TO CART</button>
+                            </form>
+                        <?php else: ?>
+                            <span class="out-stock">Out of Stock</span>
+                            <button type="button" class="btn-cart" disabled>OUT OF STOCK</button>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php else: ?>
+        <p>No products available.</p>
+    <?php endif; ?>
+</div>
+
+</body>
+</html>
