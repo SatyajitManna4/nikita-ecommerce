@@ -158,7 +158,7 @@
 
         .btn-cart {
             width: 100%;
-            background-color: #ff9f00;
+            background-color: #0059ff;
             color: #ffffff;
             border: none;
             padding: 11px;
@@ -170,12 +170,54 @@
         }
 
         .btn-cart:hover {
-            background-color: #e68f00;
+            background-color: #083372;
         }
 
         .btn-cart:disabled {
             background-color: #cccccc;
             cursor: not-allowed;
+        }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            border: 1px solid #0062ff;
+            border-radius: 4px;
+            overflow: hidden;
+            background-color: #fff8eb;
+        }
+
+        .qty-control form {
+            margin: 0;
+        }
+
+        .qty-btn {
+            background-color: #0059ff;
+            color: #ffffff;
+            border: none;
+            padding: 9px 18px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .qty-btn:hover:not(:disabled) {
+            background-color: #083372;
+        }
+
+        .qty-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .qty-value {
+            font-size: 15px;
+            font-weight: bold;
+            color: #212121;
+            padding: 0 12px;
         }
 
         @media (max-width: 600px) {
@@ -188,12 +230,18 @@
     </style>
 </head>
 <body>
-
+        <script>
+window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
+</script>
 <div class="navbar">
     <a href="<?= base_url('/') ?>" class="brand">MyShop</a>
 
     <div class="nav-right">
-        <a href="<?= base_url('cart') ?>">Cart (<?= esc($cartCount ?? 0) ?>)</a>
+        <a href="<?= base_url('cart') ?>">Cart <?= !empty($cartCount) ? esc($cartCount) : '' ?></a>
 
         <?php if (session()->get('isLoggedIn')): ?>
             <span>Hi, <?= esc(session()->get('username')) ?></span>
@@ -205,20 +253,12 @@
 </div>
 
 <div class="container">
-    <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert-success"><?= esc(session()->getFlashdata('success')) ?></div>
-    <?php endif; ?>
-
-    <?php if (session()->getFlashdata('error')): ?>
-    <div style="background:#ffe6e6; color:#cc0000; padding:10px; margin-bottom:15px; text-align:center;">
-        <?= esc(session()->getFlashdata('error')) ?>
-    </div>
-<?php endif; ?>
-
+    <?= $this->include('partials/flash') ?>
 
     <?php if (!empty($products)): ?>
         <div class="grid">
             <?php foreach ($products as $product): ?>
+                <?php $inCartQty = $cart[$product['product_id']]['quantity'] ?? 0; ?>
                 <div class="card">
                     <div>
                         <?php if (!empty($product['image'])): ?>
@@ -234,12 +274,34 @@
 
                         <?php if (($product['stock_quantity'] ?? 0) > 0): ?>
                             <span class="stock">In Stock (<?= esc($product['stock_quantity']) ?> left)</span>
-                            <form action="<?= base_url('cart/add') ?>" method="POST">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="product_id" value="<?= esc($product['product_id']) ?>">
-                                <input type="hidden" name="quantity" value="1">
-                                <button type="submit" class="btn-cart">ADD TO CART</button>
-                            </form>
+
+                            <?php if ($inCartQty > 0): ?>
+                                <div class="qty-control">
+                                    <form action="<?= base_url('cart/update') ?>" method="post">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="product_id" value="<?= esc($product['product_id']) ?>">
+                                        <input type="hidden" name="action" value="decrease">
+                                        <button type="submit" class="qty-btn">-</button>
+                                    </form>
+
+                                    <span class="qty-value"><?= esc($inCartQty) ?></span>
+
+                                    <form action="<?= base_url('cart/update') ?>" method="post">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="product_id" value="<?= esc($product['product_id']) ?>">
+                                        <input type="hidden" name="action" value="increase">
+                                        <button type="submit" class="qty-btn" <?= ($inCartQty >= $product['stock_quantity']) ? 'disabled' : '' ?>>+</button>
+                                    </form>
+                                </div>
+                            <?php else: ?>
+                                <form action="<?= base_url('cart/add') ?>" method="post">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="product_id" value="<?= esc($product['product_id']) ?>">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn-cart">ADD TO CART</button>
+                                </form>
+                            <?php endif; ?>
+
                         <?php else: ?>
                             <span class="out-stock">Out of Stock</span>
                             <button type="button" class="btn-cart" disabled>OUT OF STOCK</button>

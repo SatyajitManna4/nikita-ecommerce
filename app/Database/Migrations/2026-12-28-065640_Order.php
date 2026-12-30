@@ -30,7 +30,13 @@ class Order extends Migration
                 'unsigned'   => true,
                 'null'       => false,
                 'default'    => '0.00',
+],   
+                   'shipping_address' => [
+                   'type'      => 'VARCHAR',
+                    'constraint' => 255,
+                    'null'=> false, 
 ],
+
            'status' => [
             'type'       => 'ENUM',
             'constraint' => ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'],

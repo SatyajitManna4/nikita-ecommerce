@@ -125,6 +125,7 @@
             text-align: left;
             border-bottom: 1px solid #eeeeee;
             font-size: 15px;
+            vertical-align: middle;
         }
 
         th {
@@ -132,6 +133,47 @@
             color: #666666;
             font-size: 13px;
             text-transform: uppercase;
+        }
+
+        .qty-control {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #ff9f00;
+            border-radius: 4px;
+            overflow: hidden;
+            background-color: #fff8eb;
+        }
+
+        .qty-control form {
+            margin: 0;
+        }
+
+        .qty-btn {
+            background-color: #0059ff;
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .qty-btn:hover:not(:disabled) {
+            background-color: #083372;
+        }
+
+        .qty-btn:disabled {
+            background-color: #ffd280;
+            cursor: not-allowed;
+        }
+
+        .qty-value {
+            font-size: 14px;
+            font-weight: bold;
+            color: #212121;
+            padding: 0 12px;
         }
 
         .btn-remove {
@@ -213,6 +255,16 @@
                 font-size: 13px;
             }
 
+            .qty-btn {
+                padding: 5px 9px;
+                font-size: 14px;
+            }
+
+            .qty-value {
+                padding: 0 8px;
+                font-size: 13px;
+            }
+
             .cart-footer {
                 flex-direction: column;
                 gap: 14px;
@@ -222,6 +274,8 @@
     </style>
 </head>
 <body>
+
+<?php $cart = $cart ?? session()->get('cart') ?? []; ?>
 
 <div class="navbar">
     <a href="<?= base_url('/') ?>" class="brand">MyShop</a>
@@ -239,13 +293,7 @@
 </div>
 
 <div class="container">
-    <?php if (session()->getFlashdata('success')): ?>
-        <div class="alert-success"><?= esc(session()->getFlashdata('success')) ?></div>
-    <?php endif; ?>
-
-    <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert-error"><?= esc(session()->getFlashdata('error')) ?></div>
-    <?php endif; ?>
+    <?= $this->include('partials/flash') ?>
 
     <div class="cart-box">
         <h2>My Cart</h2>
@@ -271,7 +319,25 @@
                         <tr>
                             <td><strong><?= esc($item['product_name']) ?></strong></td>
                             <td>₹<?= number_format($item['price'], 2) ?></td>
-                            <td><?= esc($item['quantity']) ?></td>
+                            <td>
+                                <div class="qty-control">
+                                    <form action="<?= base_url('cart/update') ?>" method="POST">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="product_id" value="<?= esc($item['product_id']) ?>">
+                                        <input type="hidden" name="action" value="decrease">
+                                        <button type="submit" class="qty-btn">-</button>
+                                    </form>
+
+                                    <span class="qty-value"><?= esc($item['quantity']) ?></span>
+
+                                    <form action="<?= base_url('cart/update') ?>" method="POST">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="product_id" value="<?= esc($item['product_id']) ?>">
+                                        <input type="hidden" name="action" value="increase">
+                                        <button type="submit" class="qty-btn" <?= ($item['quantity'] >= ($item['stock_quantity'] ?? 0)) ? 'disabled' : '' ?>>+</button>
+                                    </form>
+                                </div>
+                            </td>
                             <td><strong>₹<?= number_format($subtotal, 2) ?></strong></td>
                             <td>
                                 <form action="<?= base_url('cart/remove') ?>" method="POST">
@@ -279,24 +345,23 @@
                                     <input type="hidden" name="product_id" value="<?= esc($item['product_id']) ?>">
                                     <button type="submit" class="btn-remove">Remove</button>
                                 </form>
-                            </td>
+                            </td>    
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-
+                     <?php endforeach; ?>   
+                </tbody> 
+            </table>  
+            
             <div class="cart-footer">
                 <div class="total-price">Total Amount: ₹<?= number_format($grandTotal, 2) ?></div>
                 <a href="<?= base_url('order/checkout') ?>" class="btn-checkout">PLACE ORDER</a>
             </div>
-        <?php else: ?>
+ <?php else: ?>
             <div class="empty-cart">
                 <p>Your cart is empty!</p>
                 <a href="<?= base_url('/') ?>" class="btn-shop">Shop Now</a>
             </div>
-        <?php endif; ?>
-    </div>
+        <?php endif; ?>   
+    </div>       
 </div>
-
 </body>
 </html>
