@@ -116,7 +116,7 @@
 
         .btn-submit {
             width: 100%;
-            background-color: #fb641b;
+            background-color: #0059ff;
             color: #ffffff;
             border: none;
             padding: 12px;
@@ -128,7 +128,7 @@
         }
 
         .btn-submit:hover {
-            background-color: #e55812;
+            background-color: #083372;
         }
 
         .signup-link {

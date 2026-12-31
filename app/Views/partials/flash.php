@@ -1,7 +1,7 @@
 <?php
 $flashTypes = [
-    'success' => ['msg' => session()->getFlashdata('success') ?? session()->getFlashdata('status'), 'timeout' => 5000],
-    'error'   => ['msg' => session()->getFlashdata('error'),   'timeout' => 0],
+    'success' => ['msg' => session()->getFlashdata('success') ?? session()->getFlashdata('status'), 'timeout' => 3000],
+    'error'   => ['msg' => session()->getFlashdata('error'),   'timeout' => 3000],
 ];
 ?>
 

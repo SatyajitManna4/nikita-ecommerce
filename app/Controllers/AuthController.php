@@ -65,6 +65,8 @@ class AuthController extends BaseController
             }
         }
         $session->remove('cart');
+session()->remove('wishlist');
+
         return redirect()->to('/cart')->with('success', 'Welcome back, ' . $user['username'] . '!');
     }
     return redirect()->to('/')->with('success', 'Logged in successfully!');

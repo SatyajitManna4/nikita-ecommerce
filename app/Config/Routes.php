@@ -22,5 +22,9 @@ $routes->get('order/checkout', 'OrderController::checkout');
 $routes->post('order/place', 'OrderController::placeOrder');
 $routes->get('order/success/(:num)', 'OrderController::success/$1');
 
+$routes->get('wishlist', 'WishlistController::index');
+$routes->post('wishlist/toggle', 'WishlistController::toggle');
+
+
 
 
