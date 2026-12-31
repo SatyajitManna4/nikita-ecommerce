@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyShop - Home</title>
-    <style>
+     <style>
         * {
             box-sizing: border-box;
             margin: 0;
@@ -17,7 +17,6 @@
             color: #212121;
         }
 
-        /* Navbar */
         .navbar {
             display: flex;
             justify-content: space-between;
@@ -97,6 +96,7 @@
         }
 
         .card {
+            position: relative; /* Added for top-right heart placement */
             background-color: #ffffff;
             border: 1px solid #e0e0e0;
             border-radius: 6px;
@@ -112,6 +112,64 @@
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
         }
+
+        .wishlist-form {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 10;
+        }
+        .btn-wishlist {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 50%;
+    width: 40px;           
+    height: 40px;          
+    font-size: 22px;       
+    line-height: 1;
+    color: #878787;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;            
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+    transition: transform 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+      .wishlist-nav {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px !important;
+    line-height: 1;
+    padding: 4px 6px;
+    text-decoration: none !important;
+    transition: transform 0.15s ease;
+}
+
+.wishlist-nav:hover {
+    transform: scale(1.4);
+}
+
+.wishlist-badge {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    background-color: #ff4343;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: bold;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #2874f0;
+}
 
         .card img {
             width: 100%;
@@ -228,6 +286,7 @@
             }
         }
     </style>
+    
 </head>
 <body>
         <script>
@@ -237,10 +296,25 @@ window.addEventListener('pageshow', function (event) {
     }
 });
 </script>
+
+<?php
+    $wishlist = $wishlist ?? session()->get('wishlist') ?? [];
+    $wishlistCount = count($wishlist);
+?>
+
 <div class="navbar">
     <a href="<?= base_url('/') ?>" class="brand">MyShop</a>
 
     <div class="nav-right">
+
+        <a href="<?= base_url('wishlist') ?>" class="wishlist-nav" title="My Wishlist">
+    &#9829;
+    <?php if ($wishlistCount > 0): ?>
+        <span class="wishlist-badge"><?= esc($wishlistCount) ?></span>
+    <?php endif; ?>
+</a>
+
+
         <a href="<?= base_url('cart') ?>">Cart <?= !empty($cartCount) ? esc($cartCount) : '' ?></a>
 
         <?php if (session()->get('isLoggedIn')): ?>
@@ -258,8 +332,20 @@ window.addEventListener('pageshow', function (event) {
     <?php if (!empty($products)): ?>
         <div class="grid">
             <?php foreach ($products as $product): ?>
-                <?php $inCartQty = $cart[$product['product_id']]['quantity'] ?? 0; ?>
+                <?php $inCartQty = $cart[$product['product_id']]['quantity'] ?? 0; 
+                $isWishlisted = in_array($product['product_id'], $wishlist);
+                ?>
+
                 <div class="card">
+
+                    <form action="<?= base_url('wishlist/toggle') ?>" method="post" class="wishlist-form">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="product_id" value="<?= esc($product['product_id']) ?>">
+                        <button type="submit" class="btn-wishlist <?= $isWishlisted ? 'active' : '' ?>" title="<?= $isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist' ?>">
+                            <?= $isWishlisted ? '&#9829;' : '&#9825;' ?>
+                        </button>
+                    </form>
+
                     <div>
                         <?php if (!empty($product['image'])): ?>
                             <img src="<?= base_url('Images/' . esc($product['image'])) ?>" alt="<?= esc($product['product_name']) ?>">

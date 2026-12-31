@@ -95,7 +95,7 @@
      }
         .btn-confirm {
             width: 100%; 
-            background-color: #fb641b; 
+            background-color: #0059ff; 
             color: #ffffff; border: none;
             padding: 14px; 
             font-size: 16px;
@@ -103,7 +103,7 @@
               border-radius: 4px; 
               cursor: pointer;
         }
-        .btn-confirm:hover { background-color: #e55812; }
+        .btn-confirm:hover { background-color: #083372; }
     </style>
 </head>
 <body>

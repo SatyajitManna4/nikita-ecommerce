@@ -206,7 +206,7 @@
         }
 
         .btn-checkout {
-            background-color: #fb641b;
+            background-color: #0059ff;
             color: #ffffff;
             text-decoration: none;
             padding: 13px 32px;
@@ -218,7 +218,7 @@
         }
 
         .btn-checkout:hover {
-            background-color: #e55812;
+            background-color: #083372;
         }
 
         .empty-cart {
